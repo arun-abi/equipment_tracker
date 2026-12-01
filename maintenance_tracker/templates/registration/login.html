@@ -7,14 +7,21 @@
     <img src="{% static 'img/login.svg' %}" alt="Electrical panel illustration">
   </div>
   <div class="auth-form">
-    <h1> 👷 Engineer login</h1>
+    <h1>Login</h1>
     <form method="post">
       {% csrf_token %}
       {{ form.as_p }}
       <button type="submit" class="btn">Log in</button>
     </form>
-    <p class="muted">New here? <a href="{% url 'signup' %}">Create an account</a></p>
+
+    {% if form.error_kind == "no_account" %}
+      <p><a class="btn secondary" href="{% url 'signup' %}">Sign up with this email</a></p>
+    {% elif form.error_kind == "inactive" %}
+      <p><a href="{% url 'resend_verification' %}">Send the verification email again</a></p>
+    {% endif %}
+
+    <p class="muted">New here? <a href="{% url 'signup' %}">Create an account</a><br>
+    Didn't get the verification email? <a href="{% url 'resend_verification' %}">Resend it</a></p>
   </div>
 </div>
 {% endblock %}
-

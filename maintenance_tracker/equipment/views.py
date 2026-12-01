@@ -1,12 +1,19 @@
 from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth.models import User
+from django.utils.http import urlsafe_base64_decode
 from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.generic import CreateView, DetailView, ListView, UpdateView
 
-from .forms import EquipmentForm, FaultRecordForm, PMRecordForm, SignUpForm
+from .emails import send_verification_email
+from .forms import (
+    EquipmentForm, FaultRecordForm, PMRecordForm, ResendVerificationForm,
+    SignUpForm,
+)
 from .models import Equipment, FaultRecord
+from .tokens import account_activation_token
 
 
 def signup(request):
@@ -16,16 +23,57 @@ def signup(request):
         form = SignUpForm(request.POST)
         if form.is_valid():
             user = form.save()
-            login(request, user)
-            messages.success(
-                request,
-                "Account created. You have view-only access until an admin "
-                "makes you an Engineer.",
-            )
-            return redirect("dashboard")
+            send_verification_email(request, user)
+            request.session["pending_email"] = user.email
+            return redirect("signup_done")
     else:
         form = SignUpForm()
     return render(request, "registration/signup.html", {"form": form})
+
+
+def signup_done(request):
+    email = request.session.get("pending_email")
+    if not email:
+        return redirect("signup")
+    return render(request, "registration/signup_done.html", {"email": email})
+
+
+def activate(request, uidb64, token):
+    try:
+        user = User.objects.get(pk=urlsafe_base64_decode(uidb64).decode())
+    except (TypeError, ValueError, OverflowError, User.DoesNotExist):
+        user = None
+    if user is not None and account_activation_token.check_token(user, token):
+        user.is_active = True
+        user.save(update_fields=["is_active"])
+        login(request, user,backend="equipment.backends.EmailBackend")
+        messages.success(
+            request,
+            "Email verified. You have view-only access until an admin "
+            "makes you an Engineer.",
+        )
+        return redirect("dashboard")
+    return render(request, "registration/activation_invalid.html", status=400)
+
+
+def resend_verification(request):
+    if request.method == "POST":
+        form = ResendVerificationForm(request.POST)
+        if form.is_valid():
+            # Same response whether or not the email exists (no account probing).
+            user = User.objects.filter(
+                email__iexact=form.cleaned_data["email"], is_active=False
+            ).first()
+            if user:
+                send_verification_email(request, user)
+            return render(
+                request, "registration/resend_verification.html", {"sent": True}
+            )
+    else:
+        form = ResendVerificationForm()
+    return render(
+        request, "registration/resend_verification.html", {"form": form}
+    )
 
 
 @login_required

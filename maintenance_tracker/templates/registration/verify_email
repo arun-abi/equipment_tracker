@@ -1,0 +1,9 @@
+Hello {{ user.first_name|default:user.username }},
+
+Thanks for signing up for Maintenance Tracker.
+Please confirm your email address by opening this link:
+
+{{ link }}
+
+The link works once and expires in 3 days.
+If you did not create this account, you can ignore this email.

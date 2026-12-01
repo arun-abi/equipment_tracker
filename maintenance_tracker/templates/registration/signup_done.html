@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Check your email{% endblock %}
+{% block content %}
+<div class="card narrow">
+  <h1>Connected Successfully</h1>
+  <p> Your <strong>{{ email }}</strong>.
+     Connected Successfully.</p>
+  <p class="muted">Can't find it? Look in your spam folder, 
+     <a href="{% url 'dashboard' %}"> Go In </a>.</p>
+</div>
+{% endblock %}

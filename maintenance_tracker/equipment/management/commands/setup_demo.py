@@ -41,9 +41,14 @@ class Command(BaseCommand):
             user, created = User.objects.get_or_create(username=username)
             if created:
                 user.set_password("demo12345")
-                user.save()
+            if not user.email:
+                user.email = f"{username}@example.com"
+            user.save()
             user.groups.set([Group.objects.get(name=group)])
-        self.stdout.write("Demo users: engineer / manager  (password: demo12345)")
+        self.stdout.write(
+            "Demo logins (password: demo12345): "
+            "engineer@example.com / manager@example.com"
+        )
 
     def create_sample_data(self):
         if Equipment.objects.exists():

@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Resend verification{% endblock %}
+{% block content %}
+<div class="card narrow">
+  <h1>Resend verification email</h1>
+  {% if sent %}
+    <p>If that email belongs to an account waiting for verification,
+       a new link is on its way.</p>
+    <p><a href="{% url 'login' %}">Back to login</a></p>
+  {% else %}
+    <form method="post">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <button type="submit" class="btn">Send link</button>
+    </form>
+  {% endif %}
+</div>
+{% endblock %}

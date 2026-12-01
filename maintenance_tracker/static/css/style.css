@@ -27,7 +27,7 @@ th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--lin
 th { color: var(--muted); font-size: .85rem; }
 .card table { background: transparent; }
 .filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
-input[type=text], input[type=date], input[type=number], input[type=password], select, textarea { width: 100%; padding: 8px; border: 1px solid #c5ccd3; border-radius: 6px; font: inherit; }
+input[type=text], input[type=date], input[type=number],input[type=email], input[type=password], select, textarea { width: 100%; padding: 8px; border: 1px solid #c5ccd3; border-radius: 6px; font: inherit; }
 .filters input, .filters select { width: auto; flex: 1 1 160px; }
 .badge { padding: 2px 8px; border-radius: 10px; font-size: .85rem; background: #e8f5e9; color: var(--green); }
 .badge.overdue { background: #fdecea; color: var(--red); } .badge.due_soon { background: #fef5e7; color: var(--dgrey); }
